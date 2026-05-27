@@ -1,9 +1,7 @@
 /*
   StudyFlow - Laboratorio de pruebas de interacción
 
-  Este archivo tiene errores intencionales.
-  No los corrijas al azar. Primero prueba, observa, detecta, ubica,
-  corrige y vuelve a probar.
+  Validaciones y acciones principales de la aplicaciÃ³n StudyFlow.
 
   Secciones del archivo:
   1. Conexión con HTML
@@ -105,7 +103,7 @@ botonesFiltro.forEach(function (boton) {
 function formularioEsValido() {
   let esValido = true;
 
-  if (nombreTarea.value === "") {
+  if (nombreTarea.value.trim() === "") {
     errorNombre.textContent = "Escribe el nombre de la tarea.";
     esValido = false;
   }
