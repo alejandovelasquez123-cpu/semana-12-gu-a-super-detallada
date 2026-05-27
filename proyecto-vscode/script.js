@@ -21,7 +21,7 @@
 // =====================================================
 
 // Este selector se usa para capturar el formulario.
-const formulario = document.querySelector("#formularioTareas");
+const formulario = document.querySelector("#formTareas");
 
 const nombreTarea = document.querySelector("#nombreTarea");
 const asignatura = document.querySelector("#asignatura");
@@ -71,10 +71,15 @@ formulario.addEventListener("submit", function (evento) {
 
 btnLimpiarFormulario.addEventListener("click", function () {
   formulario.reset();
+  limpiarErrores();
+  mensajeGeneral.textContent = "";
+  mensajeGeneral.className = "mensaje";
 });
 
 btnLimpiarCompletadas.addEventListener("click", function () {
-  tareas = [];
+  tareas = tareas.filter(function (tarea) {
+    return !tarea.completada;
+  });
   dibujarTareas();
   actualizarContadores();
   mostrarMensaje("Se limpiaron las tareas completadas.", "exito");
@@ -115,10 +120,15 @@ function formularioEsValido() {
     esValido = false;
   } else {
     const hoy = obtenerFechaHoy();
-    if (fechaEntrega.value <= hoy) {
+    if (fechaEntrega.value < hoy) {
       errorFecha.textContent = "La fecha no puede ser anterior a hoy.";
       esValido = false;
     }
+  }
+
+  if (prioridad.value === "") {
+    errorPrioridad.textContent = "Selecciona una prioridad.";
+    esValido = false;
   }
 
   return esValido;
@@ -143,7 +153,7 @@ function agregarTarea() {
     asignatura: asignatura.value,
     fecha: fechaEntrega.value,
     prioridad: prioridad.value,
-    completada: true
+    completada: false
   };
 
   tareas.push(nuevaTarea);
@@ -182,7 +192,7 @@ function dibujarTareas() {
         <button class="boton secundario" type="button" onclick="cambiarEstado(${tarea.id})">
           ${tarea.completada ? "Marcar pendiente" : "Completar"}
         </button>
-        <button class="boton peligro" type="button" onclick="eliminarTarea(${indice})">
+        <button class="boton peligro" type="button" onclick="eliminarTarea(${tarea.id})">
           Eliminar
         </button>
       </div>
@@ -202,14 +212,21 @@ function cambiarEstado(id) {
   });
 
   if (tarea) {
-    tarea.completada = true;
+    tarea.completada = !tarea.completada;
     dibujarTareas();
     actualizarContadores();
   }
 }
 
-function eliminarTarea(indice) {
-  tareas.splice(indice + 1, 1);
+function eliminarTarea(id) {
+  const indice = tareas.findIndex(function (tarea) {
+    return tarea.id === id;
+  });
+
+  if (indice !== -1) {
+    tareas.splice(indice, 1);
+  }
+
   dibujarTareas();
   actualizarContadores();
   mostrarMensaje("Tarea eliminada.", "exito");
@@ -218,13 +235,13 @@ function eliminarTarea(indice) {
 function obtenerTareasFiltradas() {
   if (filtroActual === "pendientes") {
     return tareas.filter(function (tarea) {
-      return tarea.completada;
+      return !tarea.completada;
     });
   }
 
   if (filtroActual === "completadas") {
     return tareas.filter(function (tarea) {
-      return !tarea.completada;
+      return tarea.completada;
     });
   }
 
@@ -243,8 +260,8 @@ function actualizarContadores() {
   const pendientes = tareas.length - completadas;
 
   totalTareas.textContent = tareas.length;
-  totalPendientes.textContent = completadas;
-  totalCompletadas.textContent = pendientes;
+  totalPendientes.textContent = pendientes;
+  totalCompletadas.textContent = completadas;
 }
 
 function limpiarErrores() {
